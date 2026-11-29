@@ -1,0 +1,39 @@
+server:
+  port: 8083
+
+spring:
+  application:
+    name: rag
+
+  ai:
+    dashscope:
+      api-key: sk-ws-H.YYXREYH.HaMn.MEYCIQD9qIqcvBJpogTBFWDKAUUYwrB9jv7CsBpQD1A_Qf8GBQIhALmU1VnnKbePP4aIlMIzmurZmhyIPdoV_PSEnqhN8NSQ
+      embedding:
+        options:
+          model: text-embedding-v4
+          dimensions: 768
+    vectorstore:
+      pgvector:
+        # 向量索引类型
+        index-type: HNSW
+        # 距离度量：余弦距离
+        distance-type: COSINE_DISTANCE
+        # 向量维度，需与 embedding 的 dimensions 保持一致
+        dimensions: 768
+        # 单次入库的文档数量
+        max-document-batch-size: 9
+        # 启动时自动创建 extension 和表
+        initialize-schema: true
+        # 向量表名
+        table-name: vector_st
+
+  datasource:
+    url: jdbc:postgresql://118.26.36.174:5433/rag_test
+    username: pgvector
+    password: pgvector
+    driver-class-name: org.postgresql.Driver
+
+# 待向量化文档的路径（支持 txt/md/html/pdf/doc/docx/json）
+rag:
+  doc:
+    path: /Users/momo/Downloads/JVMmianshiban.pdf

@@ -20,6 +20,7 @@
 		<module>ai-framework/functioncall</module>
 		<module>ai-framework/mcp</module>
 		<module>ai-framework/mcp-client</module>
+		<module>ai-framework/rag</module>
 	</modules>
 
 	<properties>
