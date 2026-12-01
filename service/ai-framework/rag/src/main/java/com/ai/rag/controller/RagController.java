@@ -1,5 +1,6 @@
 package com.ai.rag.controller;
 
+import com.ai.rag.cleaner.DocumentCleaner;
 import com.ai.rag.service.DocumentLoader;
 import com.ai.rag.service.EmbeddingService;
 import org.springframework.ai.document.Document;
@@ -33,13 +34,16 @@ public class RagController {
             return "未读取到文档，请先在 DocumentLoader#load 中补充文档读取逻辑";
         }
 
+        // 清洗并分段：先清洗原文，分片后再清洗一次
+        List<Document> cleanedDocuments = DocumentCleaner.cleanDocuments(documents);
+
         TokenTextSplitter splitter = TokenTextSplitter.builder()
                 .withChunkSize(300)
                 .withMinChunkSizeChars(100)
                 .withMinChunkLengthToEmbed(5)
                 .withKeepSeparator(true)
                 .build();
-        List<Document> chunks = splitter.apply(documents);
+        List<Document> chunks = DocumentCleaner.cleanDocuments(splitter.apply(cleanedDocuments));
 
         embeddingService.embedAndStore(chunks);
         return "success, chunks=" + chunks.size();

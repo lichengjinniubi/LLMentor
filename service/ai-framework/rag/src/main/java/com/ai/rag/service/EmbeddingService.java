@@ -2,6 +2,7 @@ package com.ai.rag.service;
 
 import org.springframework.ai.document.Document;
 import org.springframework.ai.embedding.EmbeddingModel;
+import org.springframework.ai.vectorstore.SearchRequest;
 import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
@@ -52,5 +53,22 @@ public class EmbeddingService {
             List<Document> batch = documents.subList(i, Math.min(i + EMBED_BATCH_SIZE, documents.size()));
             vectorStore.add(batch);
         }
+    }
+
+
+    private static final int DEFAULT_TOP_K = 5;
+    private static final double DEFAULT_SIMILARITY_THRESHOLD = 0.5;
+
+    public List<Document> similaritySearch(String query) {
+        return vectorStore.similaritySearch(SearchRequest
+                .builder()
+                .query(query)
+                .topK(DEFAULT_TOP_K)
+                .similarityThreshold(DEFAULT_SIMILARITY_THRESHOLD)
+                .build());
+    }
+
+    public List<Document> similaritySearch(SearchRequest searchRequest) {
+        return vectorStore.similaritySearch(searchRequest);
     }
 }
