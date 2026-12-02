@@ -11,11 +11,13 @@ langchain4j:
       api-key: sk-ws-H.YYXREYH.HaMn.MEYCIQD9qIqcvBJpogTBFWDKAUUYwrB9jv7CsBpQD1A_Qf8GBQIhALmU1VnnKbePP4aIlMIzmurZmhyIPdoV_PSEnqhN8NSQ
       model-name: ${DASHSCOPE_MODEL:qwen-plus}
       base-url: https://dashscope.aliyuncs.com/compatible-mode/v1
+      timeout: 180s
       log-requests: true
       log-responses: true
     streaming-chat-model:
       api-key: sk-ws-H.YYXREYH.HaMn.MEYCIQD9qIqcvBJpogTBFWDKAUUYwrB9jv7CsBpQD1A_Qf8GBQIhALmU1VnnKbePP4aIlMIzmurZmhyIPdoV_PSEnqhN8NSQ
       model-name: ${DASHSCOPE_MODEL:qwen-plus}
       base-url: https://dashscope.aliyuncs.com/compatible-mode/v1
+      timeout: 180s
       log-requests: true
       log-responses: true
