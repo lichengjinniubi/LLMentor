@@ -79,6 +79,23 @@
             <artifactId>fastjson2</artifactId>
             <version>2.0.21</version>
         </dependency>
+
+        <!-- 轻量关键词检索：Lucene 内存索引 + BM25 + 中文分词 -->
+        <dependency>
+            <groupId>org.apache.lucene</groupId>
+            <artifactId>lucene-core</artifactId>
+            <version>8.6.2</version>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.lucene</groupId>
+            <artifactId>lucene-analyzers-smartcn</artifactId>
+            <version>8.6.2</version>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.lucene</groupId>
+            <artifactId>lucene-queryparser</artifactId>
+            <version>8.6.2</version>
+        </dependency>
     </dependencies>
 
     <build>
