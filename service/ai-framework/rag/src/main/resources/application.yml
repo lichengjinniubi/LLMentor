@@ -37,3 +37,15 @@ spring:
 rag:
   doc:
     path: /Users/momo/Downloads/JVMmianshiban.pdf
+  rerank:
+    # 是否启用 qwen3-rerank 重排序；关闭后保持原有 RRF 排序
+    enabled: true
+    # 密钥优先取环境变量 DASHSCOPE_API_KEY，未设置时复用 DashScope 的 api-key，避免硬编码
+    api-key: ${DASHSCOPE_API_KEY:${spring.ai.dashscope.api-key:}}
+    endpoint: https://dashscope.aliyuncs.com/api/v1/services/rerank/text-rerank/text-rerank
+    model: qwen3-rerank
+    # 候选集大小：RRF 先融合出该数量，再交给 rerank 精排后取 topK
+    candidate-k: 20
+    connect-timeout-ms: 5000
+    read-timeout-ms: 10000
+    instruct: Given a web search query, retrieve relevant passages that answer the query.

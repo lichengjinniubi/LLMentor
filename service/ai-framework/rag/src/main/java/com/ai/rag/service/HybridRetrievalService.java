@@ -6,14 +6,15 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.document.Document;
 import org.springframework.ai.vectorstore.SearchRequest;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.util.Collections;
 import java.util.List;
 
 /**
- * 轻量混合检索：向量召回（PgVector） + 关键词召回（Lucene BM25） → RRF 融合。
- * 任意一路失败时自动降级为另一路，不影响整体可用性。
+ * 轻量混合检索：向量召回（PgVector） + 关键词召回（Lucene BM25） → RRF 融合 →（可选）重排序。
+ * 任意一路失败时自动降级为另一路；重排序失败时降级为 RRF 顺序，不影响整体可用性。
  */
 @Service
 public class HybridRetrievalService {
@@ -25,22 +26,44 @@ public class HybridRetrievalService {
 
     private final EmbeddingService embeddingService;
     private final LuceneBm25IndexService bm25IndexService;
+    private final RerankService rerankService;
+    private final int rerankCandidateK;
 
     public HybridRetrievalService(EmbeddingService embeddingService,
-                                  LuceneBm25IndexService bm25IndexService) {
+                                  LuceneBm25IndexService bm25IndexService,
+                                  RerankService rerankService,
+                                  @Value("${rag.rerank.candidate-k:20}") int rerankCandidateK) {
         this.embeddingService = embeddingService;
         this.bm25IndexService = bm25IndexService;
+        this.rerankService = rerankService;
+        this.rerankCandidateK = rerankCandidateK;
     }
 
     public HybridSearchResult search(String query, int topK) {
         List<RankedDocument> vectorDocs = vectorRecall(query);
         List<RankedDocument> keywordDocs = keywordRecall(query);
-        List<FusedDocument> fused = RrfFusion.fuse(RRF_K, topK,
+
+        // 开启重排序时先融合出更大的候选集，交给 rerank 精排后再取 topK
+        boolean rerankEnabled = rerankService.isEnabled();
+        int candidateK = rerankEnabled ? Math.max(topK, rerankCandidateK) : topK;
+        List<FusedDocument> fused = RrfFusion.fuse(RRF_K, candidateK,
                 List.of(vectorDocs, keywordDocs),
                 List.of("vector", "bm25"));
-        log.info("混合检索完成，query={}，向量召回 {} 条，关键词召回 {} 条，融合后 {} 条",
-                query, vectorDocs.size(), keywordDocs.size(), fused.size());
-        return new HybridSearchResult(query, vectorDocs.size(), keywordDocs.size(), fused);
+
+        boolean reranked = false;
+        if (rerankEnabled && !fused.isEmpty()) {
+            try {
+                fused = rerankService.rerank(query, fused, topK);
+                reranked = true;
+            } catch (Exception e) {
+                log.warn("重排序失败，降级为 RRF 排序：{}", e.getMessage());
+                fused = fused.stream().limit(topK).toList();
+            }
+        }
+
+        log.info("混合检索完成，query={}，向量召回 {} 条，关键词召回 {} 条，重排序={}，返回 {} 条",
+                query, vectorDocs.size(), keywordDocs.size(), reranked, fused.size());
+        return new HybridSearchResult(query, vectorDocs.size(), keywordDocs.size(), fused, reranked);
     }
 
     private List<RankedDocument> vectorRecall(String query) {
@@ -70,6 +93,6 @@ public class HybridRetrievalService {
      * 混合检索结果。
      */
     public record HybridSearchResult(String query, int vectorCount, int bm25Count,
-                                     List<FusedDocument> documents) {
+                                     List<FusedDocument> documents, boolean reranked) {
     }
 }
