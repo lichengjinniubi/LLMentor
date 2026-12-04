@@ -56,9 +56,16 @@ ai-framework/rag/
 
 ## 快速开始
 
+首次运行前，复制 `.env.example` 为 `.env` 并填入 DashScope 密钥（`.env` 已被 gitignore，不会进仓库）：
+
+```bash
+cp .env.example .env   # 放在 service 根目录或 ai-framework/rag/ 均可，填入真实 DASHSCOPE_API_KEY
+```
+
 ```bash
 cd /Users/momo/AILearn/LLMentor/LlMentor/service
-JAVA_HOME=<JDK17+ 路径> ./mvnw -pl ai-framework/rag -am spring-boot:run
+# -s 指定阿里云镜像：绕开 ~/.m2/settings.xml 里不可达的公司 Nexus
+JAVA_HOME=<JDK17+ 路径> ./mvnw -s .mvn-aliyun-settings.xml -pl ai-framework/rag spring-boot:run
 ```
 
 服务默认端口 `8083`，混合检索章节见 [混合检索.md](./混合检索.md)，重排序章节见 [重排序.md](./重排序.md)。

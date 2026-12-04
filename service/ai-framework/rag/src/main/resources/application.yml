@@ -5,9 +5,15 @@ spring:
   application:
     name: rag
 
+  # 本地调试密钥从工作目录的 .env 读取（.env 已被 .gitignore 忽略，仓库只提交 .env.example 模板）。
+  # 两个路径分别覆盖：终端在 service 根目录 mvnw 启动、IDEA 以模块目录为工作目录启动。
+  config:
+    import: optional:file:.env[.properties];optional:file:ai-framework/rag/.env[.properties]
+
   ai:
     dashscope:
-      api-key: sk-ws-H.YYXREYH.HaMn.MEYCIQD9qIqcvBJpogTBFWDKAUUYwrB9jv7CsBpQD1A_Qf8GBQIhALmU1VnnKbePP4aIlMIzmurZmhyIPdoV_PSEnqhN8NSQ
+      # 密钥来自环境变量 DASHSCOPE_API_KEY（通常由 .env 提供），未配置时 DashScope 调用会报鉴权错误
+      api-key: ${DASHSCOPE_API_KEY:}
       embedding:
         options:
           model: text-embedding-v4
