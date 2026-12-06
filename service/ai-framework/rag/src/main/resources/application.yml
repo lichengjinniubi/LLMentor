@@ -39,6 +39,14 @@ spring:
     password: pgvector
     driver-class-name: org.postgresql.Driver
 
+  # Neo4j 图数据库：部署在远程服务器 118.26.36.174，密码走环境变量（.env）不硬编码
+  neo4j:
+    uri: ${NEO4J_URI:bolt://118.26.36.174:7687}
+    authentication:
+      username: ${NEO4J_USERNAME:neo4j}
+      password: ${NEO4J_PASSWORD:}
+    connection-timeout: 2s
+
 # 待向量化文档的路径（支持 txt/md/html/pdf/doc/docx/json）
 rag:
   doc:
@@ -55,3 +63,10 @@ rag:
     connect-timeout-ms: 5000
     read-timeout-ms: 10000
     instruct: Given a web search query, retrieve relevant passages that answer the query.
+  graph:
+    # 是否启用图召回；关闭时混合检索保持原有向量 + BM25 两路行为
+    enabled: ${RAG_GRAPH_ENABLED:false}
+    # 单次图召回最多返回条数
+    top-k: 10
+    # 图库失败后跳过图检索的时长，避免每次检索都等待连接超时
+    failure-backoff-ms: 30000

@@ -14,6 +14,7 @@
 |---|---|
 | [混合检索](./混合检索.md)（向量 + BM25 + RRF） | ✅ 已完成 |
 | [重排序](./重排序.md)（qwen3-rerank 精排） | ✅ 已完成 |
+| [图检索](./图检索.md)（Neo4j 图召回） | ✅ 已完成 |
 | 文档读取与分片 | 待补充 |
 | 向量化与 PgVector 入库 | 待补充 |
 | 相似度检索与阈值 | 待补充 |
@@ -27,7 +28,8 @@ ai-framework/rag/
 ├── docs/                     # 章节文档
 │   ├── README.md             # 本文件：章节索引与写作约定
 │   ├── 混合检索.md            # 向量 + BM25 召回，RRF 融合
-│   └── 重排序.md              # qwen3-rerank 对融合候选精排
+│   ├── 重排序.md              # qwen3-rerank 对融合候选精排
+│   └── 图检索.md              # Neo4j 图召回（第三路）
 └── testdata/                 # 评测语料（入库与效果对比用）
     ├── 星辰智能家居用户手册.pdf   # 检索对比测试语料（fileName=星辰智能家居用户手册）
     └── 检索效果评测问题集.md      # 14 道评测题 + 三种检索方式实测对比结果
@@ -68,4 +70,4 @@ cd /Users/momo/AILearn/LLMentor/LlMentor/service
 JAVA_HOME=<JDK17+ 路径> ./mvnw -s .mvn-aliyun-settings.xml -pl ai-framework/rag spring-boot:run
 ```
 
-服务默认端口 `8083`，混合检索章节见 [混合检索.md](./混合检索.md)，重排序章节见 [重排序.md](./重排序.md)。
+服务默认端口 `8083`，混合检索章节见 [混合检索.md](./混合检索.md)，重排序章节见 [重排序.md](./重排序.md)，图召回章节见 [图检索.md](./图检索.md)。
