@@ -22,6 +22,7 @@
 		<module>ai-framework/mcp-client</module>
 		<module>ai-framework/rag</module>
 		<module>ai-framework/langchain4j</module>
+		<module>ai-framework/agent</module>
 	</modules>
 
 	<properties>

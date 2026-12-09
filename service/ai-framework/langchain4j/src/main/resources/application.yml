@@ -21,3 +21,12 @@ langchain4j:
       timeout: 180s
       log-requests: true
       log-responses: true
+  # ===== 模块化 RAG（DefaultRetrievalAugmentor）配置 =====
+  rag:
+    embedding:
+      model: ${EMBEDDING_MODEL:text-embedding-v3}   # 向量模型，百炼兼容模式支持，可用 EMBEDDING_MODEL 覆盖
+      dimensions: 1024                               # 向量维度，需与所选模型一致（text-embedding-v3 默认 1024）
+
+# Web 搜索检索器（Tavily）的 Key。留空时，涉及 Web 搜索的接口会自动降级为纯向量检索，不会报错。
+tavily:
+  api-key: ${TAVILY_API_KEY:}

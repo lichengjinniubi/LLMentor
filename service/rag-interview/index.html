@@ -1,0 +1,1212 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="description" content="RAG 面试通关手册：49 道由浅入深的 RAG 面试题，覆盖原理、分片、索引、检索、优化、框架与系统设计。" />
+<title>RAG 面试通关手册</title>
+<style>
+  :root{
+    --bg:#f6f4ee;
+    --paper:#fffdf8;
+    --ink:#211e19;
+    --ink-2:#3b3730;
+    --muted:#777065;
+    --line:#e6e0d3;
+    --line-2:#efe9dd;
+    --accent:#b8452c;
+    --accent-soft:#f6e5df;
+    --teal:#1f6f63;
+    --teal-soft:#e2f0ec;
+    --amber:#a9741a;
+    --amber-soft:#f8eed8;
+    --green:#2f7d4f;
+    --green-soft:#e3f1e7;
+    --gray-soft:#f0ede6;
+    --shadow:0 1px 2px rgba(33,30,25,.04), 0 10px 30px rgba(33,30,25,.05);
+    --radius:16px;
+    --maxw:1080px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+  body{
+    margin:0;
+    background:
+      radial-gradient(circle at 12% 0%, rgba(184,69,44,.06), transparent 34%),
+      radial-gradient(circle at 88% 12%, rgba(31,111,99,.06), transparent 30%),
+      var(--bg);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Segoe UI",sans-serif;
+    font-size:15px;
+    line-height:1.75;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{background:#f0d3c8}
+  button,input{font:inherit;color:inherit}
+  button{cursor:pointer}
+  a{color:var(--teal)}
+
+  /* ---------- Hero ---------- */
+  .hero{
+    position:relative;
+    overflow:hidden;
+    background:
+      radial-gradient(900px 420px at 85% -10%, rgba(31,111,99,.55), transparent 60%),
+      radial-gradient(700px 400px at 0% 110%, rgba(184,69,44,.35), transparent 60%),
+      #1b2420;
+    color:#f7f2e7;
+    padding:52px 20px 100px;
+  }
+  .hero::after{
+    content:"";
+    position:absolute;inset:0;
+    background-image:linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px),linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+    background-size:44px 44px;
+    mask-image:linear-gradient(to bottom, rgba(0,0,0,.7), transparent 85%);
+    pointer-events:none;
+  }
+  .hero-inner{position:relative;z-index:1;max-width:var(--maxw);margin:0 auto}
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:8px;
+    font-size:12px;letter-spacing:.18em;text-transform:uppercase;
+    color:#d9cbb2;border:1px solid rgba(255,255,255,.22);
+    padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.04);
+  }
+  .eyebrow .dot{width:6px;height:6px;border-radius:50%;background:#e0784f;box-shadow:0 0 0 3px rgba(224,120,79,.18)}
+  h1{
+    font-family:"Songti SC","Noto Serif SC",Georgia,serif;
+    font-size:clamp(34px,6vw,58px);
+    line-height:1.15;
+    margin:20px 0 12px;
+    letter-spacing:.01em;
+    font-weight:700;
+  }
+  h1 em{font-style:normal;color:#f0a884}
+  .hero p.lead{
+    max-width:660px;margin:0;color:#c9c2b4;font-size:clamp(14px,1.8vw,16.5px);
+    line-height:1.85;
+  }
+  .hero-meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+  .hero-meta span{
+    font-size:12.5px;color:#ded6c6;border:1px solid rgba(255,255,255,.16);
+    background:rgba(255,255,255,.05);padding:5px 12px;border-radius:999px;
+  }
+  .hero-meta b{color:#fff;font-weight:600}
+
+  /* ---------- Stats panel ---------- */
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 20px}
+  .stats-card{
+    position:relative;z-index:2;
+    margin-top:-64px;
+    background:var(--paper);
+    border:1px solid var(--line);
+    border-radius:22px;
+    box-shadow:0 18px 50px rgba(33,30,25,.10);
+    padding:22px 24px;
+    display:grid;
+    grid-template-columns:auto 1fr auto;
+    gap:24px;
+    align-items:center;
+  }
+  .ring{
+    --p:0;
+    width:88px;height:88px;border-radius:50%;
+    background:conic-gradient(var(--teal) calc(var(--p)*1%), #ece6da 0);
+    display:grid;place-items:center;flex:0 0 auto;
+    transition:background .35s ease;
+  }
+  .ring-inner{
+    width:68px;height:68px;border-radius:50%;background:var(--paper);
+    display:grid;place-items:center;text-align:center;line-height:1.15;
+  }
+  .ring-inner strong{font-size:19px;letter-spacing:-.02em}
+  .ring-inner small{font-size:10px;color:var(--muted);letter-spacing:.08em}
+  .stat-copy h2{font-size:15px;margin:0 0 4px;letter-spacing:.01em}
+  .stat-copy p{margin:0;color:var(--muted);font-size:12.5px}
+  .counts{display:flex;gap:20px;flex-wrap:wrap;justify-content:flex-end}
+  .count{min-width:58px}
+  .count strong{display:block;font-size:22px;line-height:1.2;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+  .count span{font-size:11.5px;color:var(--muted)}
+  .count.c0 strong{color:var(--muted)}
+  .count.c1 strong{color:var(--amber)}
+  .count.c2 strong{color:var(--green)}
+
+  /* ---------- Toolbar ---------- */
+  .toolbar{
+    position:sticky;top:0;z-index:20;
+    margin-top:22px;
+    padding:12px 0;
+    background:rgba(246,244,238,.88);
+    backdrop-filter:blur(14px);
+    -webkit-backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--line-2);
+  }
+  .toolbar-inner{max-width:var(--maxw);margin:0 auto;padding:0 20px;display:flex;flex-direction:column;gap:10px}
+  .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .row-label{font-size:11.5px;color:var(--muted);letter-spacing:.1em;flex:0 0 auto;margin-right:2px}
+  .chips{display:flex;gap:7px;flex-wrap:wrap}
+  .chip{
+    border:1px solid var(--line);
+    background:var(--paper);
+    color:var(--ink-2);
+    border-radius:999px;
+    padding:5px 12px;
+    font-size:12.5px;
+    line-height:1.5;
+    transition:all .16s ease;
+    white-space:nowrap;
+  }
+  .chip:hover{border-color:#cec6b6;transform:translateY(-1px)}
+  .chip .n{color:var(--muted);font-size:11px;margin-left:4px;font-variant-numeric:tabular-nums}
+  .chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+  .chip[aria-pressed="true"] .n{color:#bdb6a8}
+  .chip.status-1[aria-pressed="true"]{background:var(--amber);border-color:var(--amber)}
+  .chip.status-2[aria-pressed="true"]{background:var(--green);border-color:var(--green)}
+  .search-wrap{position:relative;flex:1 1 220px;min-width:180px;max-width:340px}
+  .search-wrap svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:15px;height:15px;stroke:var(--muted);fill:none;stroke-width:1.8}
+  .search-wrap input{
+    width:100%;border:1px solid var(--line);background:var(--paper);
+    border-radius:999px;padding:8px 14px 8px 34px;font-size:13px;outline:none;
+    transition:border-color .16s ease, box-shadow .16s ease;
+  }
+  .search-wrap input:focus{border-color:#c9bda8;box-shadow:0 0 0 3px rgba(184,69,44,.08)}
+  .row-actions{margin-left:auto;display:flex;gap:7px;flex-wrap:wrap}
+  .ghost{
+    border:1px solid var(--line);background:transparent;color:var(--muted);
+    border-radius:999px;padding:5px 11px;font-size:12px;transition:all .16s ease;
+  }
+  .ghost:hover{color:var(--ink);border-color:#cec6b6;background:var(--paper)}
+
+  /* ---------- Module & cards ---------- */
+  main{padding-bottom:70px}
+  .module{margin-top:32px}
+  .module-head{display:flex;align-items:flex-start;gap:13px;margin-bottom:14px}
+  .module-no{
+    width:38px;height:38px;border-radius:11px;flex:0 0 auto;
+    display:grid;place-items:center;font-weight:700;font-size:14px;
+    color:#fff;letter-spacing:.02em;box-shadow:var(--shadow);
+  }
+  .module-head h3{margin:0;font-size:17px;letter-spacing:.01em;line-height:1.4}
+  .module-head p{margin:1px 0 0;font-size:12.5px;color:var(--muted)}
+  .module-count{margin-left:auto;font-size:11.5px;color:var(--muted);white-space:nowrap;padding-top:8px}
+
+  .card{
+    background:var(--paper);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    margin-bottom:11px;
+    box-shadow:var(--shadow);
+    overflow:hidden;
+    transition:border-color .18s ease, box-shadow .18s ease;
+    position:relative;
+  }
+  .card::before{
+    content:"";position:absolute;left:0;top:0;bottom:0;width:3px;
+    background:var(--dc,#cfc7b8);opacity:.9;
+  }
+  .card:hover{border-color:#d8cfbe;box-shadow:0 2px 4px rgba(33,30,25,.04),0 14px 34px rgba(33,30,25,.07)}
+  .card.open{border-color:#cfc4af}
+  .card-head{
+    width:100%;text-align:left;background:none;border:0;cursor:pointer;
+    padding:16px 18px 16px 21px;
+    display:grid;grid-template-columns:1fr auto;gap:14px;align-items:start;
+  }
+  .q-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:7px}
+  .q-id{font-size:11px;font-weight:700;letter-spacing:.1em;color:var(--muted);font-variant-numeric:tabular-nums}
+  .badge{
+    font-size:10.5px;letter-spacing:.04em;border-radius:4px;padding:1.5px 6px;line-height:1.5;
+    border:1px solid transparent;white-space:nowrap;
+  }
+  .badge.mod{background:var(--gray-soft);color:var(--ink-2)}
+  .badge.hot{background:var(--accent-soft);color:var(--accent);border-color:#edcfc4;font-weight:600}
+  .q-text{font-size:15.5px;font-weight:600;line-height:1.65;letter-spacing:.005em;margin:0;padding-right:4px}
+  .diff{display:inline-flex;align-items:center;gap:6px;margin-top:8px;font-size:11px;color:var(--muted)}
+  .stars{display:inline-flex;gap:1.5px;letter-spacing:0}
+  .stars i{width:9px;height:9px;display:inline-block;background:#e4ded1;clip-path:polygon(50% 0%,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
+  .stars i.on{background:var(--dc,#b9a88a)}
+  .diff b{font-weight:600;color:var(--dc);font-variant-numeric:tabular-nums}
+  .head-right{display:flex;flex-direction:column;align-items:flex-end;gap:8px;flex:0 0 auto}
+  .status-btn{
+    display:inline-flex;align-items:center;gap:6px;
+    border:1px solid var(--line);border-radius:999px;background:#fff;
+    padding:4px 10px 4px 8px;font-size:11.5px;color:var(--muted);
+    transition:all .16s ease;white-space:nowrap;
+  }
+  .status-btn:hover{border-color:#c9bda8}
+  .s-dot{width:9px;height:9px;border-radius:50%;border:1.5px solid #b9b1a2;background:transparent;flex:0 0 auto}
+  .status-btn[data-s="1"]{background:var(--amber-soft);border-color:#e6cf9f;color:#7c5510}
+  .status-btn[data-s="1"] .s-dot{border-color:var(--amber);background:linear-gradient(90deg,var(--amber) 50%,transparent 50%)}
+  .status-btn[data-s="2"]{background:var(--green-soft);border-color:#b9dcc4;color:#22603a}
+  .status-btn[data-s="2"] .s-dot{border-color:var(--green);background:var(--green)}
+  .caret{
+    width:24px;height:24px;display:grid;place-items:center;color:#a49b8b;
+    transition:transform .22s ease;
+  }
+  .card.open .caret{transform:rotate(180deg)}
+  .card.open .card-head{padding-bottom:12px}
+  .answer{
+    display:none;
+    padding:0 20px 20px 21px;
+  }
+  .card.open .answer{display:block;animation:fade .22s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+  .answer-inner{border-top:1px dashed var(--line);padding-top:14px}
+  .ans-label{font-size:10.5px;letter-spacing:.14em;color:var(--muted);margin:0 0 8px;font-weight:700}
+  .answer ul{margin:0;padding:0;list-style:none;display:grid;gap:7px}
+  .answer li{
+    position:relative;padding-left:16px;font-size:13.8px;line-height:1.78;color:var(--ink-2);
+  }
+  .answer li::before{content:"";position:absolute;left:2px;top:9px;width:5px;height:5px;border-radius:1px;background:var(--dc,#c9bfa9);opacity:.8}
+  .follow{
+    margin-top:14px;background:#faf6ee;border-left:3px solid var(--dc,#c9bfa9);
+    border-radius:0 8px 8px 0;padding:9px 12px;font-size:12.8px;color:#5e574b;
+  }
+  .follow b{color:var(--ink);font-weight:600}
+  .lesson{margin-top:11px;font-size:11px;color:var(--muted)}
+  .lesson span{border:1px dashed #ddd4c4;border-radius:4px;padding:2px 6px;display:inline-block}
+  .empty{
+    text-align:center;padding:70px 20px;color:var(--muted);
+    background:var(--paper);border:1px dashed var(--line);border-radius:var(--radius);
+  }
+  .empty strong{display:block;color:var(--ink);font-size:16px;margin-bottom:4px}
+
+  .legend{
+    display:flex;flex-wrap:wrap;gap:16px;align-items:center;
+    margin:26px 0 0;padding:14px 16px;background:rgba(255,253,248,.7);
+    border:1px solid var(--line-2);border-radius:12px;font-size:12px;color:var(--muted);
+  }
+  .legend .item{display:inline-flex;align-items:center;gap:6px}
+  .legend .s-dot{width:9px;height:9px}
+  .legend .s-dot.g{background:var(--green);border-color:var(--green)}
+  .legend .s-dot.a{background:linear-gradient(90deg,var(--amber) 50%,transparent 50%);border-color:var(--amber)}
+  .legend .hint{margin-left:auto;color:#9a9283}
+
+  footer{border-top:1px solid var(--line);padding:26px 20px 40px;max-width:var(--maxw);margin:0 auto;color:var(--muted);font-size:12px;line-height:1.8}
+  footer .foot-row{display:flex;gap:14px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+  .reset{border:0;background:none;color:#a09a8d;text-decoration:underline;text-underline-offset:3px;font-size:12px;padding:0}
+  .reset:hover{color:var(--accent)}
+
+  @media (max-width:720px){
+    .hero{padding:38px 18px 86px}
+    .hero p.lead{font-size:13.5px}
+    .hero-meta span{font-size:11.5px;padding:4px 10px}
+    .wrap{padding:0 14px}
+    .stats-card{
+      grid-template-columns:auto 1fr;gap:14px;padding:16px;
+      margin-top:-56px;border-radius:18px;
+    }
+    .counts{grid-column:1/-1;justify-content:space-between;gap:8px;border-top:1px solid var(--line-2);padding-top:12px}
+    .count{min-width:0}
+    .count strong{font-size:18px}
+    .ring{width:72px;height:72px}
+    .ring-inner{width:56px;height:56px}
+    .ring-inner strong{font-size:15px}
+    .toolbar{padding:10px 0}
+    .toolbar-inner{padding:0 14px;gap:8px}
+    .row-label{display:none}
+    .chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:3px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+    .chips::-webkit-scrollbar{display:none}
+    .row-actions{margin-left:0;width:100%;justify-content:space-between}
+    .search-wrap{max-width:none;flex:1 1 100%}
+    .card-head{padding:14px 14px 14px 17px;gap:10px}
+    .q-text{font-size:14.5px}
+    .head-right{gap:6px}
+    .status-btn{padding:3px 8px;font-size:10.5px}
+    .answer{padding:0 14px 16px 17px}
+    .answer li{font-size:13.2px}
+    .module{margin-top:26px}
+    .module-head h3{font-size:15.5px}
+    .module-head p{font-size:11.5px}
+    .legend{font-size:11px;gap:10px}
+    .legend .hint{margin-left:0;width:100%}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{scroll-behavior:auto!important;transition:none!important;animation:none!important}
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <span class="eyebrow"><span class="dot"></span>RAG Interview Handbook</span>
+    <h1>RAG 面试<em>通关手册</em></h1>
+    <p class="lead">按你的课程目录拆成 49 道高频面试题，从“什么是 RAG”一路问到系统设计。每题标注难度、考点与掌握状态，答完可勾进度，手机电脑随时接着刷。</p>
+    <div class="hero-meta">
+      <span><b>49</b> 道题</span>
+      <span><b>7</b> 个模块</span>
+      <span>难度 <b>1–5</b> 级</span>
+      <span>含<b>追问</b>与<b>答题要点</b></span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <section class="stats-card" aria-label="学习进度">
+    <div class="ring" id="ring" style="--p:0">
+      <div class="ring-inner"><div><strong id="pct">0%</strong><br><small>掌握度</small></div></div>
+    </div>
+    <div class="stat-copy">
+      <h2>面试准备进度</h2>
+      <p>点击题目右侧的状态标签切换：未开始 → 学习中 → 已掌握，进度只存在本机浏览器。</p>
+    </div>
+    <div class="counts">
+      <div class="count c0"><strong id="c0">49</strong><span>未开始</span></div>
+      <div class="count c1"><strong id="c1">0</strong><span>学习中</span></div>
+      <div class="count c2"><strong id="c2">0</strong><span>已掌握</span></div>
+    </div>
+  </section>
+
+  <div class="toolbar">
+    <div class="toolbar-inner">
+      <div class="row">
+        <span class="row-label">模块</span>
+        <div class="chips" id="moduleChips"></div>
+      </div>
+      <div class="row">
+        <span class="row-label">难度</span>
+        <div class="chips" id="diffChips"></div>
+        <div class="chips" id="statusChips"></div>
+        <div class="row-actions">
+          <div class="search-wrap">
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.6-3.6"></path></svg>
+            <input id="search" type="search" placeholder="搜题目 / 关键词 / 考点" aria-label="搜索题目" />
+          </div>
+          <button class="ghost" id="expandAll">展开答案</button>
+          <button class="ghost" id="collapseAll">收起</button>
+          <button class="ghost" id="randomBtn">随机抽题</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="legend">
+    <span class="item"><span class="s-dot"></span>未开始</span>
+    <span class="item"><span class="s-dot a"></span>学习中</span>
+    <span class="item"><span class="s-dot g"></span>已掌握</span>
+    <span class="item">难度：★ 越多，面试官越可能连续追问</span>
+    <span class="hint" id="shownCount"></span>
+  </div>
+
+  <main id="list" aria-live="polite"></main>
+</div>
+
+<footer>
+  <div class="foot-row">
+    <span>建议路线：A/B 打底 → C/D 主战场 → E 拉开差距 → F/G 系统设计。带“高频”的题优先刷。</span>
+    <button class="reset" id="resetBtn">重置全部进度</button>
+  </div>
+</footer>
+
+<script>
+const MODULES = [
+  {id:"A", name:"RAG 基础认知", desc:"概念、链路、范式与评估", color:"#1f6f63"},
+  {id:"B", name:"文档预处理与分片", desc:"解析、清洗、切分与父子分片", color:"#3c6e8f"},
+  {id:"C", name:"索引构建与向量", desc:"Embedding、向量库与索引结构", color:"#6b5b95"},
+  {id:"D", name:"检索与生成", desc:"稀疏/稠密、融合、重排与 Prompt", color:"#a9741a"},
+  {id:"E", name:"进阶优化技术", desc:"改写、路由、HyDE、Graph 与多模态", color:"#b8452c"},
+  {id:"F", name:"框架与工程落地", desc:"Spring AI、LangChain4J、Modular RAG", color:"#4f6b3a"},
+  {id:"G", name:"场景与排障", desc:"归因、权限、成本与排查顺序", color:"#8a5535"}
+];
+
+const DIFF = ["入门","基础","进阶","高阶","专家"];
+
+const QUESTIONS = [
+/* ================= A 基础 ================= */
+{id:"Q01",m:"A",d:1,hot:true,lesson:"什么是 RAG?",
+ q:"什么是 RAG？它到底解决了大模型的哪些问题？",
+ a:[
+  "RAG（Retrieval-Augmented Generation，检索增强生成）：在 LLM 生成答案之前，先从外部知识库检索相关内容，拼进上下文，让模型基于证据作答。",
+  "本质是把“参数化记忆”换成“可检索的非参数化记忆”，类似开卷考试。",
+  "解决四类问题：知识时效（训练截止）、私域/长尾知识缺失、幻觉与不可溯源、领域知识更新的成本。",
+  "同时天然支持权限过滤、引用溯源和知识热更新，这是纯微调很难做到的。",
+  "完整系统分两段：离线索引构建（解析→分片→向量化→入库）和在线检索生成（改写→召回→重排→组装→生成）。"
+ ],
+ f:"能完全消除幻觉吗？不能。检索噪声、上下文冲突、模型不忠实都可能继续产生幻觉，所以还要做拒答、引用校验和评估。"},
+{id:"Q02",m:"A",d:2,hot:true,lesson:"RAG 的范式演进",
+ q:"RAG 和微调（Fine-tuning）有什么区别？实际项目怎么选？",
+ a:[
+  "微调改的是模型参数，擅长学“表达方式/任务格式/领域语感”；RAG 不改参数，擅长注入“事实性知识”。",
+  "RAG 的优势：知识可实时更新、可溯源、可按权限过滤、冷启动快、成本低；代价是增加检索延迟，效果受召回上限约束。",
+  "微调的优势：输出稳定、格式可控、可蒸馏小模型；代价是更新慢、易灾难性遗忘、难溯源、标注成本高。",
+  "选型判断：知识频繁变化、要审计引用、要权限隔离 → RAG；要固定话术/结构化输出/领域风格 → 微调。",
+  "工程上通常是组合：RAG 负责“说什么”，微调或 Prompt 负责“怎么说”，先做 RAG 再考虑微调。"
+ ],
+ f:"如果老板说“把公司文档都训进模型”，你怎么反驳？成本、更新、权限、幻觉溯源四个角度。"},
+{id:"Q03",m:"A",d:2,lesson:"深入理解 RAG 技术原理——索引构建 / 检索生成",
+ q:"请完整讲一遍 RAG 的链路，每个阶段最容易出什么问题？",
+ a:[
+  "离线：文档采集 → 解析（PDF/Word/HTML/OCR）→ 清洗去噪 → 分片 → 补充元数据 → Embedding → 写入向量库（可再加关键词索引/图索引）。",
+  "在线：Query 预处理与改写 → 路由 → 检索（向量 / BM25 / 混合）→ 元数据过滤 → 重排 → 上下文压缩与组装 → Prompt → LLM 生成 → 引用与后处理。",
+  "解析阶段常见问题：表格错位、页眉页脚混入正文、扫描件 OCR 乱码。",
+  "分片阶段常见问题：切断语义、chunk 不自包含、指代丢失。",
+  "检索阶段常见问题：embedding 与领域不匹配、topK 不合理、过滤条件过严导致空召回。",
+  "生成阶段常见问题：上下文超长被截断、信息冲突、模型忽略资料自由发挥。"
+ ],
+ f:"如果线上效果差，你先查哪一段？先确认答案在不在知识库里，再看召回，最后才怀疑模型。"},
+{id:"Q04",m:"A",d:2,lesson:"RAG 的范式演进",
+ q:"RAG 的范式演进是怎样的？Naive、Advanced、Modular RAG 各解决什么问题？",
+ a:[
+  "Naive RAG：读取→切分→Embedding→topK→拼接→生成。链路简单，但召回不准、切分粗暴、没有优化与评估。",
+  "Advanced RAG：在检索前（查询改写、路由、扩展）、检索中（混合检索、元数据过滤）、检索后（重排、压缩）做优化。",
+  "Modular RAG：把 RAG 拆成可编排的模块（索引、检索前/后、生成、路由、记忆），像积木一样按场景组合，支持多跳、迭代和自适应。",
+  "演进主线：从“固定流水线”走向“可编排、可评估、可观测”的工程系统。",
+  "落到框架：Spring AI 的 RetrievalAugmentationAdvisor、LangChain4J 的 RetrievalAugmentor 都是 Modular RAG 的体现。"
+ ],
+ f:"你们项目属于哪一代？能画出模块图并说明每个模块为什么存在吗？"},
+{id:"Q05",m:"A",d:3,lesson:"RAG 的范式演进",
+ q:"现在长上下文模型越来越强，RAG 还有必要吗？两者怎么取舍？",
+ a:[
+  "长上下文：把资料整体塞进 Prompt，简单、保留全局信息；但 token 成本随长度线性增长、延迟高、存在 Lost in the Middle、超出窗口仍要截断，且难以做文档级权限过滤。",
+  "RAG：只取相关片段，成本低、可扩展到海量文档、可溯源、可权限控制；但依赖检索质量，可能漏召回。",
+  "实践是分层：RAG 先粗筛出候选，再用长上下文精读；或长文档做“章节摘要 + 片段检索”。",
+  "关键认知：上下文不是越长越好，无关内容会稀释注意力，中间位置的信息容易被忽略。",
+  "面试表达：不是二选一，而是按数据规模、更新频率、成本、合规要求做组合。"
+ ]},
+{id:"Q06",m:"A",d:3,lesson:"检索增强生成",
+ q:"如何评估一套 RAG 系统的效果？会看哪些指标？",
+ a:[
+  "检索侧：Recall@K（该召回的有没有召回）、Precision@K、MRR、nDCG、空召回率。",
+  "生成侧：Faithfulness（答案是否被上下文支持）、Answer Relevancy、Context Precision、Context Recall、Answer Correctness。",
+  "工具：RAGAS、DeepEval、TruLens、LangSmith/Langfuse 做离线评估与链路追踪。",
+  "方法：构建黄金集（问题 → 标准答案 → 相关文档），离线回归 + 线上 A/B + 人工抽检。",
+  "线上业务指标：问题解决率、点赞/点踩、转人工率、首字延迟、P95 延迟、单次成本。",
+  "注意 LLM-as-judge 也有偏差，要人工校准；指标必须和业务目标对齐。"
+ ],
+ f:"没有标注数据怎么冷启动评估？先用业务日志构造 50–100 条真实问题，人工标注相关文档和参考答案。"},
+
+/* ================= B 预处理与分片 ================= */
+{id:"Q07",m:"B",d:1,lesson:"文档预处理",
+ q:"文档预处理一般要做哪些事情？为什么说它决定 RAG 的上限？",
+ a:[
+  "解析：按格式选择解析器（PDFBox、Tika、OCR、版面分析），尽量保留标题层级、表格和列表结构。",
+  "清洗：去页眉页脚、页码、水印、导航栏、广告、重复段落和乱码。",
+  "结构化：按标题分节，表格转 Markdown/HTML，图片补 caption。",
+  "元数据：来源、doc_id、章节、页码、更新时间、权限标签、业务分类。",
+  "质量与安全：去重、低质内容过滤、PII 脱敏、敏感内容审核、语言识别。",
+  "目标：让每个 chunk 自包含、可追溯、可过滤，因为后面所有检索都建立在这批数据上。"
+ ]},
+{id:"Q08",m:"B",d:2,hot:true,lesson:"文档预处理",
+ q:"PDF 解析有哪些坑？双栏、表格、扫描件分别怎么处理？",
+ a:[
+  "文本型 PDF：用 PDFBox/pdfplumber 抽取，按坐标还原阅读顺序；双栏要按 x 坐标分栏，否则会串行。",
+  "扫描件：走 OCR（PaddleOCR/Tesseract），复杂版面加版面分析（LayoutLM/DocLayout）区分标题、正文、表格。",
+  "表格：用 pdfplumber/Camelot 抽成结构化表格或 Markdown，保证整表不被按行切断。",
+  "页眉页脚/页码：按位置特征或重复模式过滤，避免污染每个 chunk。",
+  "图表：截图保存，用多模态模型生成描述，或保留图片引用供生成阶段回填。",
+  "兜底：解析结果抽检 + 失败率监控；解析质量差时，再好的检索策略也救不回来。"
+ ],
+ f:"拿到一个效果差的 PDF 知识库，第一步做什么？先把原文解析结果打印出来看。"},
+{id:"Q09",m:"B",d:2,lesson:"常见文档分片方式",
+ q:"常见的文档分片方式有哪些？各自适合什么场景？",
+ a:[
+  "固定长度（按字符/token）：实现简单、长度稳定，但容易切断语义，适合无结构纯文本。",
+  "递归分片：按段落→句子→词逐级切，尽量落在自然边界，是通用默认方案。",
+  "结构分片：按 Markdown 标题、HTML 标签、代码函数、PDF 章节切，结构保留最好，优先推荐。",
+  "句子/段落分片：语义完整，但长度不均，短段落可能信息不足。",
+  "语义分片：相邻句子 embedding 相似度骤降处切分，效果好但成本高、结果不稳定。",
+  "其他：父子分片、滑动窗口、按问答对或对话轮次切分。",
+  "选型顺序：结构分片 → 递归分片 → 语义分片兜底，并用评估集验证。"
+ ]},
+{id:"Q10",m:"B",d:3,hot:true,lesson:"常见文档分片方式",
+ q:"chunk size 和 overlap 怎么定？切得太大或太小分别有什么问题？",
+ a:[
+  "太小：语义不完整、指代丢失、召回碎片多，模型要拼很多块才能回答。",
+  "太大：无关信息稀释关键信号、embedding 语义被平均导致检索不准、浪费 token、挤占上下文。",
+  "经验值：问答类 256–512 tokens；长文/报告 512–1024；中文可粗略按 300–800 字估算。",
+  "overlap 一般 10%–20%，防止边界信息被切断；过大会造成重复召回和存储浪费。",
+  "正确做法是用评估集做网格实验，观察 Recall@K 和答案质量，而不是拍脑袋。",
+  "不同内容类型可以分别设策略：正文、表格、代码各用各的切分器。"
+ ],
+ f:"面试官追问：如果 chunk 是 512 token，但用户问题只需要其中一句话，怎么办？引出父子分片/句子窗口。"},
+{id:"Q11",m:"B",d:3,hot:true,lesson:"什么是父子分片?",
+ q:"什么是父子分片（Parent-Child / Small-to-Big）？它解决了什么矛盾？",
+ a:[
+  "核心矛盾：小块检索准（语义聚焦），但上下文不足；大块上下文全，但向量被稀释、检索不准。",
+  "做法：用子块（句子/小段）建索引做检索，命中后返回它所属的父块（章节/大段）给 LLM。",
+  "实现：chunk 上保存 parent_id，检索 child → 回查 parent → 按 parent 去重 → 组装上下文。",
+  "常见变体：Sentence Window（命中句子后扩展前后 N 句）、Small-to-Big、Auto-Merging。",
+  "优点：兼顾检索精度与生成所需上下文完整性。",
+  "代价：存储与实现更复杂，父块过大时仍可能超出上下文上限，需要再截断或压缩。"
+ ],
+ f:"它和“检索后扩大窗口”有什么区别？父子是显式存储层级，窗口是按位置扩展，前者更可控。"},
+{id:"Q12",m:"B",d:2,lesson:"文档预处理",
+ q:"分片时应该保留哪些元数据？这些元数据后面怎么用？",
+ a:[
+  "内容元数据：标题、章节路径、页码、文档类型、语言、发布时间。",
+  "业务元数据：产品线、部门、密级、权限组、业务标签、版本号。",
+  "技术元数据：doc_id、chunk_id、parent_id、source_url、content_hash、embedding 版本。",
+  "用途一：检索过滤（权限、时间、业务域），避免越权和无时效内容。",
+  "用途二：引用溯源（答案里回链到原文页码）、增量更新与去重、排序加权。",
+  "设计原则：字段可枚举、可过滤、别把长文本塞进元数据；高频过滤字段要建索引。"
+ ]},
+{id:"Q13",m:"B",d:2,lesson:"文档分片的代码实现 / Spring AI 和 LangChain4J 中文档处理功能对比",
+ q:"用 Spring AI 或 LangChain4J 实现文档分片，代码链路大概是什么样？",
+ a:[
+  "LangChain4J：DocumentLoader 加载 → DocumentSplitter（段落/句子/递归等）→ EmbeddingModel → EmbeddingStoreIngestor 串起写入 → EmbeddingStoreContentRetriever 检索 → RetrievalAugmentor 注入。",
+  "Spring AI：DocumentReader（Tika/PDF/Text）→ DocumentTransformer（TokenTextSplitter 等）→ DocumentWriter（VectorStore）组成 ETL Pipeline。",
+  "TokenTextSplitter 按 token 切，长度可控但依赖 tokenizer；按字符切分简单，但中英文长度不可控。",
+  "无论哪个框架，都要保留 source、page、chunk index 等元数据，否则无法溯源和增量更新。",
+  "工程细节：批量 embedding、失败重试、按 doc_id + hash 幂等写入、重建索引时双写或别名切换。"
+ ]},
+{id:"Q14",m:"B",d:3,lesson:"常见文档分片方式",
+ q:"表格、代码、公式、图片这类特殊内容怎么切分？",
+ a:[
+  "表格：尽量整表不拆，转 Markdown/HTML；超大表按行分组并重复表头；必要时“表格摘要 + 明细”双写。",
+  "代码：按函数/类切，保留文件路径、语言、依赖信息，并附带相关注释或文档。",
+  "公式：保留 LaTeX 原文，避免 OCR 破坏结构，必要时补一段自然语言解释。",
+  "图片/图表：多模态模型生成 caption 与结构化描述，和原图关联存储，生成时回填图片。",
+  "列表/FAQ：按条目或一问一答切，保证一个 chunk 能独立回答一个问题。",
+  "总原则：chunk 要自包含；宁可多花一点存储，也不要让关键结构被切断。"
+ ]},
+
+/* ================= C 索引与向量 ================= */
+{id:"Q15",m:"C",d:1,lesson:"深入理解 RAG 技术原理——索引构建",
+ q:"什么是 Embedding？余弦相似度、内积、欧氏距离有什么区别？",
+ a:[
+  "Embedding 把文本映射成稠密向量，语义相近的文本在向量空间中距离更近。",
+  "余弦相似度看方向，适合文本语义匹配；内积同时受方向和模长影响；欧氏距离看绝对距离。",
+  "向量归一化后，余弦相似度等价于内积，便于用内积索引加速。",
+  "维度越高表达能力通常越强，但存储和计算成本更高；不同模型的向量不可混用。",
+  "铁律：查询和文档必须用同一个 embedding 模型、同一版本；换模型必须重建整个索引。"
+ ]},
+{id:"Q16",m:"C",d:2,lesson:"深入理解 RAG 技术原理——索引构建",
+ q:"Embedding 模型怎么选？中文场景有哪些考虑？",
+ a:[
+  "语言：中文优先选中文/多语模型，如 BGE-M3、bge-large-zh、GTE、Conan，或商用 text-embedding-3。",
+  "领域：通用模型对法律、医疗、代码等垂直领域可能不够，可用领域数据微调或选领域专用模型。",
+  "维度与成本：高维存储贵、检索慢；支持 Matryoshka 截断的模型更灵活。",
+  "部署：API 调用省事但有合规与成本问题；私有化可用 BGE + TEI/vLLM。",
+  "评估：用业务黄金集测 Recall@K / MRR，不要只看 MTEB 榜单。",
+  "注意最大输入长度（常见 512/8192 token），超长文本必须先切分。"
+ ]},
+{id:"Q17",m:"C",d:3,hot:true,lesson:"深入理解 RAG 技术原理——索引构建",
+ q:"向量数据库怎么选？Milvus、pgvector、ES、Redis 各自的适用场景是什么？",
+ a:[
+  "pgvector：与业务库同源、事务一致、运维简单，千万级以内且过滤条件多时很友好。",
+  "Milvus：面向海量向量、分布式、索引类型丰富、支持 GPU，但运维复杂、资源占用高。",
+  "Elasticsearch/OpenSearch：BM25 + kNN 混合检索天然支持、过滤能力强，向量性能不如专用库。",
+  "Redis：低延迟、内存成本高，适合缓存或小规模在线检索。",
+  "其他：Qdrant、Weaviate、Chroma（原型）、FAISS（库而非服务）。",
+  "选型维度：数据规模、QPS、过滤需求、混合检索、运维能力、成本、一致性要求。",
+  "面试要点：不要只背名字，要说出“在这个场景为什么选它”。"
+ ],
+ f:"如果公司已有 ES，你会强上 Milvus 吗？通常先用 ES 的 kNN + BM25 起步，规模上来再评估。"},
+{id:"Q18",m:"C",d:4,lesson:"深入理解 RAG 技术原理——索引构建",
+ q:"HNSW、IVF、PQ 这些向量索引的原理是什么？怎么权衡召回和性能？",
+ a:[
+  "暴力检索是 O(N) 精确比较，大规模不可行，所以用 ANN（近似最近邻）牺牲少量召回换速度。",
+  "HNSW：多层可导航小世界图，上层稀疏做长跳、下层稠密做精搜，查询从顶层贪心下降；M、efConstruction、efSearch 控制召回/延迟/内存。",
+  "IVF：先把向量聚成 nlist 个簇，查询只扫最近的 nprobe 个簇；nprobe 越大越准、越慢。",
+  "PQ：把向量分段量化成码本，压缩存储省内存，但有量化误差，常与 IVF 组合成 IVF-PQ。",
+  "权衡维度：召回率、延迟、内存、构建时间，以及带过滤条件时的候选充足性。",
+  "实践：中小规模先上 HNSW；数据量特别大再考虑量化、分片或专用集群。"
+ ]},
+{id:"Q19",m:"C",d:3,lesson:"RAG优化技术：元数据过滤",
+ q:"向量库里的元数据过滤怎么实现？pre-filter 和 post-filter 有什么区别？",
+ a:[
+  "pre-filter：先按元数据筛出子集，再在子集里做向量检索，结果一定满足条件，但过滤过严时候选可能不足。",
+  "post-filter：先 ANN 取 topK，再按条件过滤，可能过滤完只剩几条，需要放大 topK 或迭代检索。",
+  "主流向量库支持标量过滤下推（单阶段），尽量让过滤和向量检索一起完成，避免全量后过滤。",
+  "权限过滤必须前置于检索，不能只在前端隐藏结果。",
+  "高基数过滤字段要建倒排/位图索引；同时监控空召回率并设计兜底。",
+  "课程对应：元数据过滤，是成本最低、收益最直接的一类优化。"
+ ]},
+{id:"Q20",m:"C",d:3,lesson:"文档预处理 / 索引构建",
+ q:"文档更新、删除时索引怎么处理？如何保证增量更新的一致性？",
+ a:[
+  "文档级：用 doc_id + content_hash 判断新增/修改/删除；修改等于删旧 chunk 再写新 chunk，或用版本号软删除。",
+  "chunk 级：生成稳定 chunk_id（doc_id + 序号 + hash），写入用 upsert 保证幂等。",
+  "删除：逻辑删除 + 定期 compaction；注意业务库与向量库的一致性，可用消息队列做最终一致。",
+  "版本：metadata 带 doc_version / index_version；大版本切换用别名双写、灰度切流。",
+  "全量重建：换 embedding 模型、分片策略大改时离线构建，再原子切换，避免影响线上。",
+  "监控：索引延迟、失败重试、孤儿 chunk、重复 chunk、权限变更同步延迟。"
+ ]},
+{id:"Q21",m:"C",d:2,lesson:"文档预处理",
+ q:"RAG 里“垃圾进、垃圾出”具体指什么？你会怎么治理数据质量？",
+ a:[
+  "解析错误：表格错位、OCR 乱码、页眉页脚混进正文。",
+  "重复内容：多版本文档、转载、模板段落，导致召回结果高度重复。",
+  "低质内容：广告、目录、空章节、过期制度、测试文档。",
+  "结构丢失：标题层级没保留，chunk 失去上下文，模型不知道在讲哪一节。",
+  "治理：解析质量抽检、SimHash/MinHash 去重、质量打分、过期标记、人工反馈闭环。",
+  "一句话总结：RAG 的上限由数据质量决定，检索优化救不了垃圾数据。"
+ ]},
+
+/* ================= D 检索与生成 ================= */
+{id:"Q22",m:"D",d:2,hot:true,lesson:"RAG优化技术：混合检索",
+ q:"稠密检索和稀疏检索（BM25）有什么区别？各自适合什么场景？",
+ a:[
+  "稀疏检索：基于词频统计（BM25/TF-IDF），可解释、无需训练，对专有名词、编号、精确关键词非常强；但不懂同义改写和语义泛化。",
+  "稠密检索：基于 embedding 语义匹配，跨语言、同义表达、口语化提问更强；但对罕见词、精确 ID、否定词不敏感。",
+  "BM25 的优势：冷启动好、更新快、领域术语稳定，是很多生产系统的必选项。",
+  "典型互补场景：客服、法务、代码、工单，既有关键词精确匹配，又有语义问法。",
+  "结论：不要二选一，混合检索通常比单路更稳。"
+ ],
+ f:"为什么向量检索会漏掉“订单号 A123”？语义模型容易把数字当噪声，需要关键词或元数据补齐。"},
+{id:"Q23",m:"D",d:3,hot:true,lesson:"RAG优化技术：混合检索",
+ q:"混合检索怎么做融合？RRF 的原理是什么？",
+ a:[
+  "并行执行稠密检索、BM25，甚至多路向量/多索引召回，各自返回一个 ranked list。",
+  "不同检索器的分数不可直接相加（量纲不同），按排名融合更稳健。",
+  "RRF（Reciprocal Rank Fusion）：score(d) = Σ 1/(k + rank_i(d))，k 常取 60，只依赖排名，无需分数归一化。",
+  "也可以做加权分数融合（需要调权）或学习排序（LTR），但 RRF 简单且鲁棒，是默认首选。",
+  "融合前按 doc_id/chunk_id 去重，融合后取 topN 交给 rerank。",
+  "注意：每一路的 topK 要分别设置，不能只调一路。"
+ ]},
+{id:"Q24",m:"D",d:3,hot:true,lesson:"RAG优化技术：重排序",
+ q:"重排序（Rerank）为什么有效？Cross-Encoder 和 Bi-Encoder 有什么区别？",
+ a:[
+  "Bi-Encoder：query 和 doc 分别编码成向量，可离线建索引，检索快，但两者没有细粒度交互。",
+  "Cross-Encoder：把 query 和 doc 拼在一起输入模型，输出相关性分数，精度高，但必须在线逐对计算、速度慢。",
+  "标准流程：向量/混合召回 top 50–100 → rerank 取 top 5–10 → 组装上下文生成。",
+  "收益：显著提升上下文精度、减少噪声、缓解 Lost in the Middle；代价是延迟和算力。",
+  "常用模型：bge-reranker、Cohere Rerank，或用业务数据微调；也可让 LLM 打分但更贵。",
+  "边界：rerank 只能优化候选集，召回阶段没进来的内容救不回来。"
+ ],
+ f:"rerank 和混合检索是什么关系？混合解决“召回全”，rerank 解决“排序准”。"},
+{id:"Q25",m:"D",d:2,lesson:"深入理解 RAG 技术原理——检索生成",
+ q:"topK 应该怎么选？召回越多越好吗？",
+ a:[
+  "topK 太小会漏召回，答案不完整；太大会引入噪声、超出上下文、加剧中间遗忘、增加成本。",
+  "经验：召回 20–50，rerank 后 3–8 条进入 Prompt，再按任务调整。",
+  "可结合相似度阈值和“分数断崖”做动态截断，而不是固定条数。",
+  "多路召回时每路都要有合理 topK，再融合去重。",
+  "评估时同时看 Context Recall 和 Faithfulness：召回上去了但答案变差，说明噪声过多。",
+  "不同任务分别调参：事实问答重精度，总结类重覆盖。"
+ ]},
+{id:"Q26",m:"D",d:3,hot:true,lesson:"深入理解 RAG 技术原理——检索生成",
+ q:"检索到的内容怎么组装进 Prompt？上下文过长、信息冲突怎么办？",
+ a:[
+  "结构：系统指令（角色/约束/拒答规则）→ 检索上下文（编号 + 来源）→ 用户问题 → 输出格式要求。",
+  "去重后按相关度排序；最重要的信息放在开头或结尾，缓解 Lost in the Middle。",
+  "超长：截断低分片段、做摘要压缩、分层总结，而不是简单硬截断。",
+  "冲突：要求模型标注冲突来源，或按时间、权威性、文档级别设定优先级。",
+  "明确约束“仅基于给定资料回答，资料不足要说明”，并要求输出引用编号。",
+  "安全：把检索内容当数据而不是指令，做好分隔与提示注入过滤。"
+ ]},
+{id:"Q27",m:"D",d:3,lesson:"深入理解 RAG 技术原理——检索生成",
+ q:"怎么让模型“不知道就说不知道”？引用溯源怎么做？",
+ a:[
+  "Prompt 约束：无依据时输出固定话术，禁止自行补充；给出输出格式和示例。",
+  "检索侧：设置相似度阈值，低于阈值不生成或转人工；空召回直接兜底。",
+  "生成后校验：用 NLI/相似度判断答案句子是否被上下文支持，计算 faithfulness。",
+  "引用：chunk 携带 source/page/url，要求模型输出 [1][2]，前端可点击跳转原文。",
+  "产品上允许“不知道”，比一本正经胡说更可信；同时统计正确拒答率。",
+  "对高风险场景（医疗、法务、财务）增加人工复核或二次校验。"
+ ]},
+{id:"Q28",m:"D",d:3,lesson:"深入理解 RAG 技术原理——检索生成",
+ q:"多轮对话场景下，RAG 需要做哪些特殊处理？",
+ a:[
+  "核心问题：指代和省略会让检索 query 不完整，例如“它的价格呢？”直接检索必然跑偏。",
+  "方案：结合历史把问题改写成独立完整的 query（query rewriting / 指代消解）。",
+  "记忆：短期对话窗口 + 会话摘要 + 长期用户偏好；历史要做压缩，避免噪声和超长。",
+  "检索：可结合会话上下文做多向量检索；注意历史内容会污染当前意图。",
+  "生成：保持多轮一致性，避免重复自我介绍或前后矛盾。",
+  "评估：单独构造多轮 follow-up 测试集，测改写后的召回率。"
+ ]},
+{id:"Q29",m:"D",d:3,lesson:"RAG优化技术：问题改写",
+ q:"检索不到相关内容时怎么办？CRAG、Self-RAG 是什么思路？",
+ a:[
+  "基础兜底：明确告知没有找到资料，给出下一步建议或转人工，不要硬答。",
+  "CRAG（Corrective RAG）：用检索评估器判断结果 correct / ambiguous / incorrect，incorrect 时改写查询、扩大范围或走 Web 搜索，再分解重组。",
+  "Self-RAG：模型通过反思标记决定是否需要检索，并评估资料相关性和答案支持度，不行就重试。",
+  "工程重试：换 query 改写、放宽元数据过滤、扩大 topK、切换索引或检索器。",
+  "监控：空召回率、低分召回率、拒答率、转人工率，作为检索质量的预警指标。",
+  "原则：宁可多一次检索，也不要让模型在无依据时自由发挥。"
+ ]},
+
+/* ================= E 进阶优化 ================= */
+{id:"Q30",m:"E",d:2,lesson:"RAG优化技术：问题改写",
+ q:"问题改写（Query Rewriting）解决什么问题？有哪些常见做法？",
+ a:[
+  "解决：口语化、指代、错别字、过短/过长、多意图混杂的 query。",
+  "做法：LLM 改写为独立完整 query；Multi-Query 生成多个改写；Step-back 先问抽象问题；对话式改写消解指代；HyDE 生成假设答案。",
+  "注意改写可能丢原意或引入幻觉，最好保留原 query 并行检索，再融合。",
+  "成本：多一次 LLM 调用，增加延迟；可用小模型、规则或缓存兜底。",
+  "评估：对比改写前后的 Recall@K，而不是只看“读起来更顺”。",
+  "课程对应：问题改写，属于检索前优化。"
+ ]},
+{id:"Q31",m:"E",d:3,lesson:"RAG优化技术：查询路由",
+ q:"查询路由（Query Routing）怎么设计？路由错了怎么办？",
+ a:[
+  "目的：不同问题走不同数据源或策略，避免所有问题都走同一条 RAG 流水线。",
+  "路由目标：不同索引（产品/法务/代码）、向量 vs 关键词 vs SQL、RAG vs 闲聊 vs 工具调用、简单问题直接回答。",
+  "实现：关键词规则、分类小模型、LLM 结构化输出（带置信度）、embedding 语义路由。",
+  "路由错误代价高，因此要有默认路径和兜底策略；高不确定时多路并行再融合。",
+  "可观测：记录路由决策与实际效果，定期用 bad case 修正规则/模型。",
+  "课程对应：查询路由，是 Modular RAG 的典型模块。"
+ ]},
+{id:"Q32",m:"E",d:3,lesson:"RAG优化技术：查询构造",
+ q:"查询构造（Query Construction）是什么？和问题改写有什么区别？",
+ a:[
+  "查询构造是把自然语言转换成结构化查询：元数据过滤条件、SQL、Cypher 图查询、API 参数。",
+  "自查询检索器：LLM 从问题中抽出 filter 字段和语义 query，再交给向量库执行。",
+  "适用：结构化数据、时间/数值条件、知识图谱多跳、业务系统查询。",
+  "难点：schema 理解、字段歧义、生成错误、注入风险；必须做校验、权限控制和回退。",
+  "与问题改写的区别：改写改“文本表达”，构造改“查询形式”。",
+  "课程对应：查询构造，经常和查询路由一起出现。"
+ ]},
+{id:"Q33",m:"E",d:2,lesson:"RAG优化技术：问题澄清",
+ q:"什么时候该向用户澄清问题？怎么设计才不让人烦？",
+ a:[
+  "触发条件：问题歧义、缺关键条件（时间/产品/地区）、多意图冲突、检索结果高度分散。",
+  "做法：给出 1–3 个澄清选项（按钮/快捷回复），而不是开放式追问。",
+  "能猜就先给默认答案并说明假设，让用户纠正，比直接打断体验更好。",
+  "只在低歧义成本高、或高风险场景才强制澄清；始终提供“跳过/继续”。",
+  "实现：LLM 判断歧义 + 结构化输出 + 前端交互 + 会话状态管理。",
+  "评估：澄清后的解决率、澄清轮次、用户放弃率。"
+ ]},
+{id:"Q34",m:"E",d:3,hot:true,lesson:"RAG优化技术：HyDE",
+ q:"HyDE 的原理是什么？有什么优缺点？什么场景下不该用？",
+ a:[
+  "HyDE（Hypothetical Document Embeddings）：先让 LLM 生成一个“假设答案”，再用假设答案的向量去检索真实文档。",
+  "原理：答案与答案的语义分布更接近，能缓解 query 太短、与文档表述不一致的问题。",
+  "优点：零样本提升召回，尤其适合短 query、专业领域和冷启动。",
+  "缺点：假设答案可能事实错误，反而误导检索；多一次生成，延迟和成本上升；简单事实问题收益有限。",
+  "改进：生成多个假设、与原 query 融合、只用它做召回不做最终答案。",
+  "不该用的场景：对事实准确性要求极高、延迟敏感、query 本身已足够明确。"
+ ],
+ f:"HyDE 和 Multi-Query 的区别？一个换表述空间，一个扩问法，常组合使用。"},
+{id:"Q35",m:"E",d:3,lesson:"RAG优化技术：问题改写 / 混合检索",
+ q:"多查询（Multi-Query / Query Expansion）怎么做？和 RAG-Fusion 是什么关系？",
+ a:[
+  "让 LLM 针对原问题生成多个不同角度的改写或子问题，分别检索后合并结果。",
+  "合并方式：RRF 或加权融合，再 rerank 去重；这就是 RAG-Fusion 的典型做法。",
+  "价值：提升召回覆盖面，缓解单一表述导致的漏召回。",
+  "风险：改写跑偏会引入噪声；要保留原 query 作为一路，并控制生成数量（3–5 个）。",
+  "成本：多次检索 + 额外 LLM 调用，适合离线或对召回要求高的场景。",
+  "与 HyDE 的区别：Multi-Query 扩“问法”，HyDE 生成“假答案”换语义空间。"
+ ]},
+{id:"Q36",m:"E",d:4,hot:true,lesson:"RAG优化技术：Graph RAG",
+ q:"Graph RAG 的原理是什么？它解决普通 RAG 的什么问题？代价是什么？",
+ a:[
+  "动机：向量 RAG 擅长局部事实，弱于多跳关系推理和全局总结，例如“这批文档的主要风险主题是什么”。",
+  "构建：用 LLM 抽取实体和关系 → 构建知识图谱 → 社区检测（如 Leiden）→ 为每个社区生成摘要。",
+  "检索：local search 查实体邻域，global search 用社区摘要做 map-reduce，另有 drift search 等变体。",
+  "优点：支持多跳、全局概括、关系可解释，答案更有结构。",
+  "代价：构建成本高（大量 LLM 调用）、更新困难、抽取误差会传播；不适合所有场景。",
+  "适用判断：关系密集、需要全局洞察时用；普通文档问答用向量 RAG 更划算。"
+ ],
+ f:"如果知识库每天更新，Graph RAG 怎么维护？增量抽取 + 局部社区重建，成本要提前算清楚。"},
+{id:"Q37",m:"E",d:3,lesson:"RAG优化技术：重排序",
+ q:"上下文压缩（Contextual Compression）和句子窗口检索怎么做？",
+ a:[
+  "目的：减少无关内容与 token，提高信噪比，缓解 Lost in the Middle。",
+  "方法：LLM 抽取相关句、embedding 过滤低相关片段、摘要压缩、去重、只保留命中段落的前后窗口。",
+  "句子窗口：索引单句保证检索精度，命中后扩展前后 N 句作为上下文。",
+  "风险：压缩可能丢关键信息，且增加一次模型调用；要用评估集确认收益。",
+  "与 rerank 的区别：rerank 负责排序，压缩负责裁剪内容。",
+  "适合：上下文预算紧张、文档冗长、噪声多的场景。"
+ ]},
+{id:"Q38",m:"E",d:4,hot:true,lesson:"多模态RAG / 实战：多模态RAG智能问答系统",
+ q:"多模态 RAG 有哪几种实现路线？各自优缺点是什么？",
+ a:[
+  "路线一：图片转文字（caption/OCR/结构化描述）后走文本 RAG。实现简单、复用现有链路，但会丢失视觉细节。",
+  "路线二：统一向量空间（CLIP/SigLIP），图文映射到同一空间，支持以图搜图、文搜图；对细粒度文字和表格较弱。",
+  "路线三：多模态大模型直接读图（GPT-4o、Qwen-VL），把图片作为上下文，理解强但成本高、上下文有限。",
+  "路线四：视觉文档检索（ColPali 等 late-interaction），直接对页面截图建索引，保留版面信息。",
+  "工程要点：图片存储与 page/chunk 关联、caption 与原图双索引、生成阶段回填图片。",
+  "选型：文本为主用路线一，图文混合用路线二/四，复杂图表理解用路线三。"
+ ],
+ f:"PDF 里的图表问答你会怎么做？先判断是“读文字”还是“理解图形”，再选 OCR、caption 还是多模态模型。"},
+
+/* ================= F 框架与工程 ================= */
+{id:"Q39",m:"F",d:2,lesson:"Spring AI 和 LangChain4J 中文档处理功能对比",
+ q:"Spring AI 的文档处理链路（ETL）怎么用？关键组件有哪些？",
+ a:[
+  "核心抽象：DocumentReader 读取 → DocumentTransformer 转换/切分 → DocumentWriter 写入向量库。",
+  "常用 Reader：TikaDocumentReader（多格式）、PDF/Text Reader；Transformer：TokenTextSplitter、ContentFormatTransformer、元数据增强。",
+  "Writer 通常是 VectorStore，写入时携带 metadata。",
+  "在线侧用 QuestionAnswerAdvisor 或 RetrievalAugmentationAdvisor 完成检索增强。",
+  "SearchRequest 支持 topK、similarityThreshold、filterExpression 等参数。",
+  "注意版本差异：Spring AI 1.0 之后 ChatClient/Advisor API 有调整，写代码前确认版本。"
+ ]},
+{id:"Q40",m:"F",d:2,lesson:"LangChain4J 中的 Modular RAG 支持 / 基于LangChain4J实现简单的RAG检索",
+ q:"LangChain4J 里实现 RAG 需要哪些组件？链路怎么串？",
+ a:[
+  "离线：DocumentLoader（文件/URL/ClassPath）→ DocumentParser（PDFBox/Tika）→ DocumentSplitter → EmbeddingModel → EmbeddingStore，通常用 EmbeddingStoreIngestor 一键串起来。",
+  "在线：EmbeddingStoreContentRetriever + RetrievalAugmentor（QueryTransformer / QueryRouter / ContentAggregator / ContentInjector）。",
+  "AiServices 声明式定义助手接口，可挂 ContentRetriever 或 RetrievalAugmentor。",
+  "分片器丰富：按段落、句子、行、词、字符、正则、递归等。",
+  "生态：langchain4j-easy-rag 可以几行代码起一个 RAG；支持多家模型与向量库。",
+  "落地要注意默认 topK、相似度阈值、metadata 过滤都要按业务调。"
+ ]},
+{id:"Q41",m:"F",d:2,lesson:"Spring AI 和 LangChain4J 中文档处理功能对比",
+ q:"Spring AI 和 LangChain4J 有什么区别？技术选型怎么做？",
+ a:[
+  "Spring AI：Spring 官方项目，自动配置、ChatClient/Advisor 抽象，和 Spring Security、Actuator、可观测体系集成好；RAG 组件相对精简。",
+  "LangChain4J：受 LangChain 启发，组件更细（Loader/Parser/Splitter/Retriever/Augmentor/Agent/Tool），支持的模型和向量库更多，适合深度定制。",
+  "文档处理：Spring AI 以 Tika/PDF Reader + TokenTextSplitter 为主；LangChain4J 提供更多 Parser 和 Splitter，开箱即用程度更高。",
+  "版本与生态：LangChain4J 迭代快，升级要注意兼容；Spring AI 与 Spring 版本绑定，节奏更稳。",
+  "选型维度：团队技术栈、功能覆盖、社区活跃度、升级成本、企业支持。",
+  "结论：Spring 团队快速落地选 Spring AI；需要复杂编排或多模型多向量库选 LangChain4J，两者都支持 Spring Boot。"
+ ]},
+{id:"Q42",m:"F",d:2,lesson:"使用 LlamaIndex 构建一个简单的RAG系统",
+ q:"用 LlamaIndex 构建一个最小 RAG 系统，步骤是什么？",
+ a:[
+  "安装 llama-index，配置 Settings.llm 和 Settings.embed_model。",
+  "SimpleDirectoryReader 加载文档目录。",
+  "SentenceSplitter 切分文档，设置 chunk_size 和 overlap。",
+  "VectorStoreIndex.from_documents 建索引（内部自动 embedding）。",
+  "as_query_engine(similarity_top_k=...) 得到查询引擎，调用 query 返回答案。",
+  "可持久化索引、接入外部向量库、加 reranker/postprocessor；生产还要补评估、权限和增量更新。"
+ ]},
+{id:"Q43",m:"F",d:3,lesson:"Spring AI中的Modular RAG支持 / LangChain4J中的Modular RAG支持",
+ q:"Modular RAG 在 Spring AI 和 LangChain4J 中分别怎么落地？",
+ a:[
+  "思想：把 RAG 拆成可替换模块——索引、检索前处理、检索、检索后处理、生成、编排。",
+  "Spring AI：RetrievalAugmentationAdvisor 组合 QueryTransformer/QueryExpander、DocumentRetriever、DocumentJoiner、DocumentPostProcessor、ContextualQueryAugmentor。",
+  "LangChain4J：RetrievalAugmentor 组合 QueryTransformer、QueryRouter、ContentRetriever、ContentAggregator、ContentInjector。",
+  "落地方式：按场景编排，例如“改写 → 混合检索 → rerank → 压缩”，每个模块可独立评估和灰度。",
+  "价值：避免单体 RAG，方便替换模型/策略、做 A/B 和故障降级。",
+  "面试表达：能画模块图，并说明每个模块解决什么问题、失败时怎么退化。"
+ ]},
+{id:"Q44",m:"F",d:3,lesson:"检索增强生成",
+ q:"生产环境的 RAG 要做哪些稳定性设计？",
+ a:[
+  "超时与重试：LLM、embedding、向量库分别设置超时，指数退避 + 抖动，写操作保证幂等。",
+  "降级：rerank 挂了退回向量检索；LLM 挂了返回检索结果或缓存；向量库挂了走关键词检索。",
+  "限流与熔断：按租户/接口限流，保护下游模型和数据库。",
+  "缓存：query→answer、embedding、检索结果都可缓存，但要注意权限隔离和失效策略。",
+  "异步化：索引构建走消息队列，避免阻塞在线请求。",
+  "可观测：全链路 trace、各阶段耗时、召回数、token 消耗、失败率、告警。",
+  "成本控制：小模型做预处理、上下文压缩、批量 embedding、按场景做模型路由。"
+ ]},
+{id:"Q45",m:"F",d:5,hot:true,lesson:"实战：多模态RAG智能问答系统",
+ q:"让你设计一个企业知识库问答系统，你会怎么设计？",
+ a:[
+  "先问需求：用户是谁、知识范围、更新频率、权限要求、SLA、合规约束，不要上来就画架构。",
+  "架构：接入层（Web/IM/API）→ 会话编排 → 查询理解（改写/路由/澄清）→ 检索（向量 + BM25 + 过滤）→ rerank → 生成 → 引用 → 反馈。",
+  "数据侧：采集、解析、清洗、分片、元数据与权限标签、增量索引、质量监控。",
+  "权限：文档级 ACL 下推到检索前过滤，生成内容不越权，引用链接鉴权，保留审计日志。",
+  "评估：黄金集离线回归 + 线上解决率/点赞率/转人工率/首字延迟/P95；bad case 回流。",
+  "迭代：按解析、召回、排序、生成四段归因，针对性优化并回归防退化。",
+  "运维：容量、成本、模型升级、索引重建与灰度切换。"
+ ],
+ f:"面试官会追问某个细节，比如“权限怎么做”“怎么评估”，提前准备一页深挖内容。"},
+
+/* ================= G 场景与排障 ================= */
+{id:"Q46",m:"G",d:3,lesson:"检索增强生成",
+ q:"线上 RAG 效果不好，你怎么归因？bad case 怎么分类？",
+ a:[
+  "先分类：解析错误、分片不当、召回缺失、排序错误、上下文组装问题、生成不忠实、问题本身超纲或歧义。",
+  "看链路 trace：原始 query、改写结果、召回列表与分数、rerank 顺序、最终 Prompt、答案与引用。",
+  "指标定位：Context Recall 低 → 检索问题；Context Precision 低 → 排序问题；Faithfulness 低 → 生成问题。",
+  "工具：RAGAS 做离线评估，LangSmith/Langfuse 做追踪，人工抽检校准。",
+  "闭环：bad case 加入评估集，修复后回归，防止改一个坏一个。",
+  "原则：先证明答案在不在知识库里，再谈检索和模型。"
+ ]},
+{id:"Q47",m:"G",d:3,lesson:"文档预处理 / 检索增强生成",
+ q:"RAG 系统的权限与数据隔离怎么做？",
+ a:[
+  "文档级 ACL：owner、部门、角色、密级，chunk 继承文档权限。",
+  "检索前过滤是必须的，不能只在前端隐藏；把权限条件下推到向量库标量过滤。",
+  "多租户：物理隔离或逻辑隔离（tenant_id 过滤 + 索引分片），避免跨租户召回。",
+  "生成侧：Prompt 不泄露无权限内容，引用链接也要鉴权。",
+  "审计：记录谁在何时问了什么、命中了哪些文档、答案引用了什么。",
+  "风险点：权限变更后索引同步延迟，要有失效与重刷机制。"
+ ]},
+{id:"Q48",m:"G",d:3,lesson:"检索增强生成",
+ q:"RAG 的延迟和成本怎么优化？",
+ a:[
+  "延迟拆解：查询改写、embedding、检索、rerank、LLM 首 token、生成，逐段测量。",
+  "优化：并行召回、缓存、小模型改写、减少 topK、流式输出、预计算、模型路由。",
+  "成本大头通常是 token：压缩上下文、裁剪无关片段、缓存常见问题、批量 embedding。",
+  "按场景分级：实时问答优先延迟，离线报告优先质量；不必所有请求都走完整链路。",
+  "用 rerank 只对候选集做，不要让 LLM 对全量文档打分。",
+  "监控：P50/P95/P99、每请求 token、单次成本、缓存命中率。"
+ ]},
+{id:"Q49",m:"G",d:4,hot:true,lesson:"检索增强生成",
+ q:"用户说“答非所问、答不全”，你的排查顺序是什么？",
+ a:[
+  "第一步：确认问题类型——没召回、召回错、召回对但答错、答非所问。",
+  "第二步：看原始文档解析是否正确，chunk 里到底有没有答案。",
+  "第三步：看检索分数、排名、是否被元数据过滤掉、是否被 rerank 挤出。",
+  "第四步：看 Prompt 是否超长截断、正确片段是否在中间位置被忽略。",
+  "关键实验：把正确 chunk 直接塞进 Prompt，如果能答对，问题在检索；仍答错，问题在生成或 Prompt。",
+  "常见修复：调分片、加混合检索、加 rerank、改 Prompt、换 embedding、补数据。",
+  "最后把 case 加入回归集，避免同类问题反复出现。"
+ ]}
+].filter(Boolean);
+
+const $ = (s) => document.querySelector(s);
+const listEl = $("#list");
+const STORAGE_KEY = "rag-interview-progress-v1";
+const DIFF_COLORS = {1:"#5b8f7f",2:"#5b8f7f",3:"#b8892f",4:"#b8452c",5:"#8f2f1f"};
+
+let state = {
+  module: "all",
+  diff: "all",
+  status: "all",
+  keyword: "",
+  open: new Set(),
+  statuses: {}
+};
+
+function loadStatuses(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw){
+      const parsed = JSON.parse(raw);
+      if(parsed && typeof parsed === "object") state.statuses = parsed;
+    }
+  }catch(e){ /* ignore */ }
+}
+function saveStatuses(){
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state.statuses)); }catch(e){ /* ignore */ }
+}
+function getStatus(id){
+  const v = state.statuses[id];
+  return v === 1 || v === 2 ? v : 0;
+}
+
+function moduleOf(id){ return MODULES.find(m => m.id === id); }
+function escapeHtml(str){
+  return String(str).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+function matches(q){
+  if(state.module !== "all" && q.m !== state.module) return false;
+  if(state.diff !== "all"){
+    const d = Number(state.diff);
+    if(d === 4 ? q.d < 4 : q.d !== d) return false;
+  }
+  if(state.status !== "all" && getStatus(q.id) !== Number(state.status)) return false;
+  if(state.keyword){
+    const k = state.keyword.toLowerCase();
+    const hay = (q.q + " " + q.a.join(" ") + " " + (q.f || "") + " " + q.lesson + " " + moduleOf(q.m).name).toLowerCase();
+    if(!hay.includes(k)) return false;
+  }
+  return true;
+}
+
+function renderChips(){
+  const mc = $("#moduleChips");
+  mc.innerHTML = `<button class="chip" data-module="all" aria-pressed="${state.module==="all"}">全部<span class="n">${QUESTIONS.length}</span></button>` +
+    MODULES.map(m=>{
+      const n = QUESTIONS.filter(q=>q.m===m.id).length;
+      return `<button class="chip" data-module="${m.id}" aria-pressed="${state.module===m.id}">${m.id} · ${m.name}<span class="n">${n}</span></button>`;
+    }).join("");
+
+  const dc = $("#diffChips");
+  const diffDefs = [
+    {v:"all", label:"全部"},
+    {v:"1", label:"1 入门"},
+    {v:"2", label:"2 基础"},
+    {v:"3", label:"3 进阶"},
+    {v:"4", label:"4+ 高阶"}
+  ];
+  dc.innerHTML = diffDefs.map(d=>`<button class="chip" data-diff="${d.v}" aria-pressed="${state.diff===d.v}">${d.label}</button>`).join("");
+
+  const sc = $("#statusChips");
+  const sDefs = [
+    {v:"all", label:"全部状态"},
+    {v:"0", label:"未开始", cls:""},
+    {v:"1", label:"学习中", cls:"status-1"},
+    {v:"2", label:"已掌握", cls:"status-2"}
+  ];
+  sc.innerHTML = sDefs.map(s=>`<button class="chip ${s.cls||""}" data-status="${s.v}" aria-pressed="${state.status===s.v}">${s.label}</button>`).join("");
+}
+
+function renderStats(){
+  const total = QUESTIONS.length;
+  let c0=0,c1=0,c2=0;
+  QUESTIONS.forEach(q=>{ const s=getStatus(q.id); if(s===2)c2++; else if(s===1)c1++; else c0++; });
+  const pct = Math.round((c2/total)*100);
+  $("#c0").textContent = c0;
+  $("#c1").textContent = c1;
+  $("#c2").textContent = c2;
+  $("#pct").textContent = pct + "%";
+  $("#ring").style.setProperty("--p", pct);
+}
+
+function statusLabel(s){ return s===2 ? "已掌握" : s===1 ? "学习中" : "未开始"; }
+
+function cardHtml(q){
+  const m = moduleOf(q.m);
+  const s = getStatus(q.id);
+  const color = DIFF_COLORS[q.d] || "#b9a88a";
+  const stars = [1,2,3,4,5].map(i=>`<i class="${i<=q.d?'on':''}"></i>`).join("");
+  const open = state.open.has(q.id);
+  return `
+  <article class="card ${open?'open':''}" id="${q.id}" data-id="${q.id}" style="--dc:${color}">
+    <div class="card-head" role="button" tabindex="0" aria-expanded="${open}" data-toggle="${q.id}">
+      <div>
+        <div class="q-top">
+          <span class="q-id">${q.id}</span>
+          <span class="badge mod">${escapeHtml(m.name)}</span>
+          ${q.hot?'<span class="badge hot">高频</span>':''}
+        </div>
+        <p class="q-text">${escapeHtml(q.q)}</p>
+        <span class="diff">
+          <span class="stars">${stars}</span>
+          <b>难度 ${q.d}/5</b>
+          <span>${DIFF[q.d-1]}</span>
+        </span>
+      </div>
+      <div class="head-right">
+        <span class="status-btn" role="button" tabindex="0" data-status-toggle="${q.id}" data-s="${s}" aria-label="切换 ${q.id} 的状态">
+          <span class="s-dot"></span><span class="s-text">${statusLabel(s)}</span>
+        </span>
+        <span class="caret" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>
+        </span>
+      </div>
+    </div>
+    <div class="answer">
+      <div class="answer-inner">
+        <p class="ans-label">答题要点</p>
+        <ul>${q.a.map(t=>`<li>${escapeHtml(t)}</li>`).join("")}</ul>
+        ${q.f?`<div class="follow"><b>可能的追问：</b>${escapeHtml(q.f)}</div>`:""}
+        <div class="lesson"><span>课程对应：${escapeHtml(q.lesson)}</span></div>
+      </div>
+    </div>
+  </article>`;
+}
+
+function render(){
+  renderChips();
+  renderStats();
+
+  const visible = QUESTIONS.filter(matches);
+  $("#shownCount").textContent = `当前显示 ${visible.length} / ${QUESTIONS.length} 题`;
+
+  if(!visible.length){
+    listEl.innerHTML = `<div class="empty"><strong>没有匹配的题目</strong>换个关键词或重置筛选试试。</div>`;
+    return;
+  }
+
+  let html = "";
+  MODULES.forEach(m=>{
+    const qs = visible.filter(q=>q.m===m.id).sort((a,b)=>a.d-b.d || a.id.localeCompare(b.id));
+    if(!qs.length) return;
+    const total = QUESTIONS.filter(q=>q.m===m.id).length;
+    html += `
+      <section class="module" id="mod-${m.id}">
+        <div class="module-head">
+          <div class="module-no" style="background:${m.color}">${m.id}</div>
+          <div>
+            <h3>${escapeHtml(m.name)}</h3>
+            <p>${escapeHtml(m.desc)}</p>
+          </div>
+          <div class="module-count">${qs.length}${qs.length!==total?" / "+total:""} 题</div>
+        </div>
+        ${qs.map(cardHtml).join("")}
+      </section>`;
+  });
+  listEl.innerHTML = html;
+}
+
+function toggleCard(id){
+  if(state.open.has(id)) state.open.delete(id);
+  else state.open.add(id);
+  const el = document.getElementById(id);
+  if(!el) return;
+  const open = state.open.has(id);
+  el.classList.toggle("open", open);
+  const btn = el.querySelector(".card-head");
+  if(btn) btn.setAttribute("aria-expanded", String(open));
+}
+
+function cycleStatus(id){
+  const cur = getStatus(id);
+  const next = (cur + 1) % 3;
+  if(next === 0) delete state.statuses[id];
+  else state.statuses[id] = next;
+  saveStatuses();
+  const el = document.getElementById(id);
+  if(el){
+    const btn = el.querySelector("[data-status-toggle]");
+    if(btn){
+      btn.dataset.s = next;
+      btn.querySelector(".s-text").textContent = statusLabel(next);
+    }
+  }
+  renderStats();
+  if(state.status !== "all") render();
+}
+
+listEl.addEventListener("click", (e)=>{
+  const st = e.target.closest("[data-status-toggle]");
+  if(st){
+    e.preventDefault();
+    e.stopPropagation();
+    cycleStatus(st.dataset.statusToggle);
+    return;
+  }
+  const head = e.target.closest("[data-toggle]");
+  if(head){
+    toggleCard(head.dataset.toggle);
+  }
+});
+listEl.addEventListener("keydown", (e)=>{
+  if(e.key !== "Enter" && e.key !== " ") return;
+  if(e.target.matches("[data-status-toggle]")){
+    e.preventDefault();
+    cycleStatus(e.target.dataset.statusToggle);
+  } else if(e.target.matches("[data-toggle]")){
+    e.preventDefault();
+    toggleCard(e.target.dataset.toggle);
+  }
+});
+
+$("#moduleChips").addEventListener("click", (e)=>{
+  const b = e.target.closest("[data-module]");
+  if(!b) return;
+  state.module = b.dataset.module;
+  render();
+});
+$("#diffChips").addEventListener("click", (e)=>{
+  const b = e.target.closest("[data-diff]");
+  if(!b) return;
+  state.diff = b.dataset.diff;
+  render();
+});
+$("#statusChips").addEventListener("click", (e)=>{
+  const b = e.target.closest("[data-status]");
+  if(!b) return;
+  state.status = b.dataset.status;
+  render();
+});
+let searchTimer = null;
+$("#search").addEventListener("input", (e)=>{
+  clearTimeout(searchTimer);
+  const v = e.target.value.trim();
+  searchTimer = setTimeout(()=>{ state.keyword = v; render(); }, 120);
+});
+$("#expandAll").addEventListener("click", ()=>{
+  QUESTIONS.filter(matches).forEach(q=>state.open.add(q.id));
+  render();
+});
+$("#collapseAll").addEventListener("click", ()=>{
+  state.open.clear();
+  render();
+});
+$("#randomBtn").addEventListener("click", ()=>{
+  const pool = QUESTIONS.filter(matches);
+  if(!pool.length) return;
+  const q = pool[Math.floor(Math.random()*pool.length)];
+  state.open.add(q.id);
+  render();
+  const el = document.getElementById(q.id);
+  if(el){
+    el.scrollIntoView({behavior:"smooth", block:"center"});
+    el.animate(
+      [{boxShadow:"0 0 0 0 rgba(184,69,44,.35)"},{boxShadow:"0 0 0 8px rgba(184,69,44,0)"}],
+      {duration:900, easing:"ease-out"}
+    );
+  }
+});
+$("#resetBtn").addEventListener("click", ()=>{
+  if(!confirm("确定要清空全部掌握进度吗？此操作不可撤销。")) return;
+  state.statuses = {};
+  saveStatuses();
+  render();
+});
+
+loadStatuses();
+render();
+</script>
+</body>
+</html>
