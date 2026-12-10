@@ -14,7 +14,8 @@ import java.util.LinkedList;
 public class ServiceApplication {
 
 
-	private static final String API_KEY = "sk-051cf0bbeb034a33b78b63f2de342ccf";
+	// 密钥从环境变量读取，禁止硬编码进源码（下方调用代码已注释，仅为原生 HTTP 调用示例）
+	private static final String API_KEY = System.getenv("DASHSCOPE_API_KEY");
 	private static final String API_URL = "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions";
 
 	public static void main(String[] args) throws IOException, InterruptedException {

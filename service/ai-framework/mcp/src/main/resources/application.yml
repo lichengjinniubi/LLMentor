@@ -18,12 +18,16 @@ server:
 spring:
   application:
     name: mcp-weather-streamable
+
+  # 本地调试密钥从 .env 读取（.env 已被 .gitignore 忽略），仓库只保留占位默认值
+  config:
+    import: optional:file:.env[.properties];optional:file:ai-framework/mcp/.env[.properties]
+
   ai:
     dashscope:
       # MCP Server 只注册本地工具，不调用大模型时可以不配置 api-key。
-      # 如果后续要把 MCP 工具接入 ChatClient/Agent，才需要这里配置有效的 DashScope Key。
-      #api-key: sk-ws-H.YXYXYHE.0sRn.MEUCIFCPBsrsblkTPCZqw97_u0EFNVVhIJCgCi1sXcEJuh1tAiEA_G8fF4kuopqpukChpg7oIT1YdLWAlWoK01Rv4fYahl0
-      api-key: sk-ws-H.YYXREYH.HaMn.MEYCIQD9qIqcvBJpogTBFWDKAUUYwrB9jv7CsBpQD1A_Qf8GBQIhALmU1VnnKbePP4aIlMIzmurZmhyIPdoV_PSEnqhN8NSQ
+      # 如果后续要把 MCP 工具接入 ChatClient/Agent，才需要 .env 里配置有效的 DashScope Key。
+      api-key: ${DASHSCOPE_API_KEY:}
     mcp:
       server:
         # 是否启用 Spring AI MCP Server
@@ -46,6 +50,7 @@ spring:
         # 这些开关控制 Server 在对应资源变化时是否向客户端推送通知
         resource-change-notification: true
         tool-change-notification: true
+        prompt-change-notification: true
         prompt-change-notification: true
         streamable-http:
           # Streamable HTTP 的唯一端点

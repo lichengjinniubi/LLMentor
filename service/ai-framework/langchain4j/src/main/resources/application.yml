@@ -5,17 +5,21 @@ spring:
   application:
     name: langchain4j
 
+  # 本地调试密钥从 .env 读取（.env 已被 .gitignore 忽略），仓库只保留占位默认值
+  config:
+    import: optional:file:.env[.properties];optional:file:ai-framework/langchain4j/.env[.properties]
+
 langchain4j:
   open-ai:
     chat-model:
-      api-key: sk-ws-H.YYXREYH.HaMn.MEYCIQD9qIqcvBJpogTBFWDKAUUYwrB9jv7CsBpQD1A_Qf8GBQIhALmU1VnnKbePP4aIlMIzmurZmhyIPdoV_PSEnqhN8NSQ
+      api-key: ${DASHSCOPE_API_KEY:}
       model-name: ${DASHSCOPE_MODEL:qwen-plus}
       base-url: https://dashscope.aliyuncs.com/compatible-mode/v1
       timeout: 180s
       log-requests: true
       log-responses: true
     streaming-chat-model:
-      api-key: sk-ws-H.YYXREYH.HaMn.MEYCIQD9qIqcvBJpogTBFWDKAUUYwrB9jv7CsBpQD1A_Qf8GBQIhALmU1VnnKbePP4aIlMIzmurZmhyIPdoV_PSEnqhN8NSQ
+      api-key: ${DASHSCOPE_API_KEY:}
       model-name: ${DASHSCOPE_MODEL:qwen-plus}
       base-url: https://dashscope.aliyuncs.com/compatible-mode/v1
       timeout: 180s

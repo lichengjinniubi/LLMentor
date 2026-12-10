@@ -18,16 +18,41 @@
             <artifactId>spring-boot-starter-web</artifactId>
         </dependency>
 
-        <!-- 百炼 ChatModel（DashScope）自动装配 -->
+        <!-- 硅基流动（OpenAI 兼容协议）ChatModel 自动装配：
+             spring-ai-starter-model-openai 把 base-url 指向 https://api.siliconflow.cn，
+             本地调试默认用免费模型 Qwen/Qwen2.5-7B-Instruct（支持 function call）；
+             spring-ai-alibaba-bom 不管理该 artifact，版本随父 POM 的 spring-ai.version -->
+        <dependency>
+            <groupId>org.springframework.ai</groupId>
+            <artifactId>spring-ai-starter-model-openai</artifactId>
+            <version>${spring-ai.version}</version>
+        </dependency>
+
+        <!-- Spring AI Alibaba Agent 框架：内置 ReactAgent（底层基于 graph-core 状态图引擎），
+             版本由 spring-ai-alibaba-bom 统一管理为 1.1.0.0 -->
         <dependency>
             <groupId>com.alibaba.cloud.ai</groupId>
-            <artifactId>spring-ai-alibaba-starter-dashscope</artifactId>
+            <artifactId>spring-ai-alibaba-agent-framework</artifactId>
         </dependency>
 
         <!-- StockTools 中用于按天回溯股价的 DateUtils.addDays -->
         <dependency>
             <groupId>org.apache.commons</groupId>
             <artifactId>commons-lang3</artifactId>
+        </dependency>
+
+        <!-- MysqlSaver 持久化记忆所需：DataSource 自动装配（HikariCP），
+             MysqlSaver（graph-core，agent-framework 传递引入）通过 DataSource 读写 checkpoint -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-jdbc</artifactId>
+        </dependency>
+
+        <!-- MySQL 驱动（版本由 spring-boot-starter-parent 统一管理） -->
+        <dependency>
+            <groupId>com.mysql</groupId>
+            <artifactId>mysql-connector-j</artifactId>
+            <scope>runtime</scope>
         </dependency>
 
         <dependency>
